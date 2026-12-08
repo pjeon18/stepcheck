@@ -86,10 +86,10 @@ export default function App() {
                   <motion.div
                     key={stack.length + route.name + (route.params?.step ?? '') + (staff ? '' : (route.params?.kind ?? ''))}
                     custom={dir}
-                    initial={{ opacity: 0, x: 36 * dir }}
+                    initial={{ opacity: 0, x: 44 * dir }}
                     animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -24 * dir }}
-                    transition={{ type: 'spring', stiffness: 380, damping: 36 }}
+                    exit={{ opacity: 0, x: -22 * dir, transition: { x: { duration: 0.22, ease: [0.4, 0, 1, 1] }, opacity: { duration: 0.14 } } }}
+                    transition={{ x: { type: 'spring', stiffness: 440, damping: 42 }, opacity: { duration: 0.2, ease: 'easeOut' } }}
                     style={{ position: 'absolute', inset: 0, zoom: landscape ? 1.1 : 1.2 }}
                   >
                     <Comp params={route.params ?? {}} />

@@ -94,7 +94,7 @@ export function CoinPill({ static: isStatic = false }: { static?: boolean }) {
 // ---------- controls ----------
 export function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) {
   return (
-    <button role="switch" aria-checked={on} aria-label={label} onClick={() => onChange(!on)} style={{ width: 64, height: 38, borderRadius: 999, background: on ? 'var(--green)' : 'var(--ink-3)', boxShadow: `inset 0 -3px 0 ${on ? 'var(--green-edge)' : 'rgba(0,0,0,0.12)'}`, position: 'relative', flex: 'none', transition: 'background 160ms' }}>
+    <button role="switch" aria-checked={on} aria-label={label} onClick={() => onChange(!on)} style={{ width: 64, height: 38, borderRadius: 999, background: on ? 'var(--green)' : 'var(--ink-3)', boxShadow: `inset 0 -3px 0 ${on ? 'var(--green-edge)' : 'rgba(0,0,0,0.12)'}`, position: 'relative', flex: 'none' }}>
       <motion.span layout transition={spring} style={{ position: 'absolute', top: 4, left: on ? 30 : 4, width: 30, height: 28, borderRadius: 999, background: '#fff', boxShadow: '0 2px 0 rgba(0,0,0,0.18)' }} />
       <span className="sr-only">{on ? 'On' : 'Off'}</span>
     </button>

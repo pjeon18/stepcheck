@@ -42,6 +42,7 @@
   --font: 'Nunito', system-ui, -apple-system, sans-serif;
   --hand: 'Caveat', 'Bradley Hand', cursive;
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: cubic-bezier(0.3, 1.35, 0.5, 1); /* release: settles with a small overshoot */
 }
 
 [data-theme='dark'] {
@@ -209,17 +210,30 @@ textarea {
   font-weight: 900;
   box-shadow: 0 5px 0 var(--e);
   transform: translateY(0);
-  transition: transform 90ms var(--ease-out), box-shadow 90ms var(--ease-out), filter 120ms;
+  transition: transform 260ms var(--ease-spring), box-shadow 260ms var(--ease-spring), filter 160ms;
   user-select: none;
   text-align: center;
 }
-.btn:hover {
-  filter: brightness(1.04);
-}
 .btn:active,
 .btn.is-pressed {
-  transform: translateY(4px);
+  transform: translateY(4px) scale(0.985);
   box-shadow: 0 1px 0 var(--e);
+  transition-duration: 60ms;
+  transition-timing-function: ease-out;
+}
+.btn.secondary:active {
+  transform: translateY(3px) scale(0.985);
+}
+.btn.sm:active {
+  transform: translateY(2px) scale(0.98);
+}
+@media (hover: hover) {
+  .btn:hover {
+    filter: brightness(1.04);
+  }
+  .card.press:hover {
+    box-shadow: 0 3px 0 var(--line-strong);
+  }
 }
 .btn.block {
   display: flex;
@@ -241,7 +255,7 @@ textarea {
   min-height: 48px;
 }
 .btn.ghost:active {
-  transform: none;
+  transform: scale(0.97);
   background: var(--surface-2);
 }
 .btn.gold {
@@ -304,14 +318,13 @@ textarea {
   display: block;
   width: 100%;
   text-align: left;
-  transition: transform 90ms var(--ease-out), box-shadow 90ms var(--ease-out);
-}
-.card.press:hover {
-  box-shadow: 0 3px 0 var(--line-strong);
+  transition: transform 300ms var(--ease-spring), box-shadow 300ms var(--ease-spring);
 }
 .card.press:active {
-  transform: translateY(3px);
+  transform: translateY(3px) scale(0.985);
   box-shadow: 0 0 0 var(--line);
+  transition-duration: 70ms;
+  transition-timing-function: ease-out;
 }
 .card.selected {
   background: var(--green-tint);
@@ -395,10 +408,11 @@ textarea {
   font-size: calc(19px * var(--ts));
   font-weight: 700;
   outline: none;
-  transition: border-color 120ms;
+  transition: border-color 160ms, box-shadow 200ms var(--ease-out);
 }
 .field:focus {
-  border-color: var(--ink);
+  border-color: var(--green);
+  box-shadow: inset 0 2px 0 var(--line), 0 0 0 4px color-mix(in srgb, var(--green) 18%, transparent);
 }
 .field::placeholder {
   color: var(--ink-3);
@@ -470,6 +484,36 @@ textarea {
   color: inherit;
   font: inherit;
 }
+
+/* ---------- motion ---------- */
+#device button {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+/* Round icon buttons, tabs, switches and chips: a small squeeze, then a springy release. */
+#device :where(button:not(.btn):not(.card):not(.term):not(:disabled)) {
+  transition: transform 260ms var(--ease-spring), background-color 180ms, color 180ms, box-shadow 180ms;
+}
+#device :where(button:not(.btn):not(.card):not(.term):not(:disabled)):active {
+  transform: scale(0.94);
+  transition-duration: 70ms;
+  transition-timing-function: ease-out;
+}
+/* Content settles in from just below, one block after another. Blocks that framer-motion already animates are left alone. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+.scroll > :not([style*='opacity']) {
+  animation: rise 340ms var(--ease-out) backwards;
+}
+.scroll > :nth-child(2) { animation-delay: 45ms; }
+.scroll > :nth-child(3) { animation-delay: 90ms; }
+.scroll > :nth-child(4) { animation-delay: 135ms; }
+.scroll > :nth-child(5) { animation-delay: 180ms; }
+.scroll > :nth-child(n + 6) { animation-delay: 225ms; }
 
 [data-motion='reduce'] *,
 [data-motion='reduce'] *::before,
