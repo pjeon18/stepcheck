@@ -8,6 +8,7 @@ import { studentScreens } from './screens/student'
 
 const SCREENS: Record<string, React.FC<{ params: Record<string, any> }>> = { ...entryScreens, ...staffScreens, ...studentScreens }
 const LANDSCAPE = new Set(['landing', 'districts', 'signin', 'staff'])
+const OUTSIDE = new Set(['landing', 'districts', 'signin', 'safety', 'setup', 'staff'])
 const TEXT = [0.9, 1, 1.14, 1.3]
 // Aluminium edge (3px) plus the black glass border (22px) on each side.
 const FRAME = 50
@@ -28,10 +29,18 @@ export default function App() {
   const stack = useStore((s) => s.stack)
   const a11y = useStore((s) => s.a11y)
   const route = stack[stack.length - 1]
-  const landscape = LANDSCAPE.has(route.name)
+  const landscape = LANDSCAPE.has(route.name) && !OUTSIDE.has(route.name)
   const [w, h] = landscape ? [1180, 820] : [820, 1180]
   const scale = useFit(w, h)
-  const Comp = SCREENS[route.name] ?? SCREENS.landing
+  // This page shows the student app only. Saved sessions that were left on another screen go home.
+  const outside = OUTSIDE.has(route.name)
+  useEffect(() => {
+    if (outside) {
+      useStore.setState({ onboarded: true, safetyDone: true, districtName: useStore.getState().districtName ?? 'Cedar Valley School District' })
+      useStore.getState().home('home')
+    }
+  }, [outside])
+  const Comp = (outside ? SCREENS.home : SCREENS[route.name]) ?? SCREENS.home
   const depth = useRef(stack.length)
   const dir = stack.length >= depth.current ? 1 : -1
   useEffect(() => {
@@ -110,45 +119,45 @@ function StatusBar({ pad }: { pad: number }) {
   )
 }
 
-/** Presenter controls. They sit outside the iPad so they never look like part of the product. */
+/** Jump links. They sit outside the iPad so they never look like part of the product. */
+const PAGES: [string, string, Record<string, any>?][] = [
+  ['Home', 'home'],
+  ['Algebra', 'work', { subject: 'algebra' }],
+  ['Chemistry', 'work', { subject: 'chemistry' }],
+  ['Social studies', 'work', { subject: 'social' }],
+  ['Hints', 'ladder', { subject: 'algebra' }],
+  ['Similar problem', 'twin', { idx: 0 }],
+  ['Assigned work', 'assigned'],
+  ['Coins', 'coins'],
+  ['Accessibility', 'a11y'],
+]
+
 function DemoBar() {
   const s = useStore()
-  const name = s.stack[s.stack.length - 1].name
-  const inStaff = name === 'staff'
-  const b: React.CSSProperties = { height: 34, padding: '0 14px', borderRadius: 10, fontSize: 13.5, fontWeight: 800, color: '#1b211d', background: '#d3d9c4' }
+  const route = s.stack[s.stack.length - 1]
+  const b: React.CSSProperties = { height: 34, padding: '0 14px', borderRadius: 10, fontSize: 13.5, fontWeight: 800, color: '#1b211d', background: '#e7e9e0' }
   const on: React.CSSProperties = { ...b, background: '#1b211d', color: '#fff' }
+  const quiet: React.CSSProperties = { ...b, background: 'transparent', color: '#4f5c53', padding: '0 8px' }
+  const open = (name: string, params?: Record<string, any>) => {
+    if (name === 'home') return s.home('home')
+    s.home('home')
+    useStore.getState().go(name, params)
+  }
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13.5, fontWeight: 700, color: '#3d4a41', flexWrap: 'wrap', justifyContent: 'center' }}>
-      <span style={{ marginRight: 4 }}>Prototype controls</span>
-      <button
-        style={!inStaff && name !== 'landing' ? on : b}
-        onClick={() => {
-          s.set({ onboarded: true, safetyDone: true, districtName: s.districtName ?? 'Cedar Valley School District' })
-          s.home('home')
-        }}
-      >
-        Student app
-      </button>
-      <button
-        style={inStaff ? on : b}
-        onClick={() => {
-          s.set({ districtName: s.districtName ?? 'Cedar Valley School District' })
-          s.home('staff', { tab: 'settings' })
-        }}
-      >
-        Teacher and district
-      </button>
-      <button style={b} onClick={() => s.home('landing')}>
-        Start screen
-      </button>
-      <button style={b} onClick={() => s.setCoins(s.coins + 10)}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', justifyContent: 'center', maxWidth: 900 }}>
+      {PAGES.map(([label, name, params]) => (
+        <button key={label} style={route.name === name && (route.params?.subject ?? '') === (params?.subject ?? route.params?.subject ?? '') ? on : b} onClick={() => open(name, params)}>
+          {label}
+        </button>
+      ))}
+      <button style={quiet} onClick={() => s.setCoins(s.coins + 10)}>
         +10 coins
       </button>
-      <button style={b} onClick={() => s.setCoins(0)}>
+      <button style={quiet} onClick={() => s.setCoins(0)}>
         0 coins
       </button>
-      <button style={b} onClick={s.resetAll}>
-        Restart demo
+      <button style={quiet} onClick={s.resetAll}>
+        Restart
       </button>
     </div>
   )

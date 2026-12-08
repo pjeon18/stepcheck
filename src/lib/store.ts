@@ -96,12 +96,12 @@ type State = {
 }
 
 const defaults = {
-  stack: [{ name: 'landing' }] as Route[],
-  districtName: null as string | null,
+  stack: [{ name: 'home' }] as Route[],
+  districtName: 'Cedar Valley School District' as string | null,
   band: '9-12' as Band,
   aiUse: null as State['aiUse'],
-  safetyDone: false,
-  onboarded: false,
+  safetyDone: true,
+  onboarded: true,
   coins: 12,
   earned: 0,
   log: [] as State['log'],
