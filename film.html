@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>StepCheck · film</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&family=Caveat:wght@500;700&display=swap" rel="stylesheet" />
+    <style>
+      /* The film: real StepCheck components (cloned from the mounted screens by src/film/film.tsx)
+         placed freely on colour fields. Every frame is a pure function of t (window.seek). */
+      html, body { margin: 0; background: #000; overflow: hidden; height: auto !important; }
+      #film { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #fff; color: #111b15; font-family: 'Nunito', sans-serif; --ts: 1; --lh: 1.4; transform-origin: 0 0; }
+      #film *, #film *::before, #film *::after { transition: none !important; animation: none !important; }
+      .f-bg, .f-fade { position: absolute; inset: 0; }
+      .f-fade { background: #000; z-index: 90; pointer-events: none; opacity: 0; }
+      .pc { position: absolute; left: 0; top: 0; transform-origin: 0 0; z-index: 5; will-change: transform; }
+      .pc > * { pointer-events: none; }
+      .f-say { position: absolute; font-weight: 900; letter-spacing: -0.025em; line-height: 1.06; white-space: nowrap; z-index: 6; }
+      .f-say .fl { display: block; }
+      .f-say .fw { display: inline-block; white-space: pre; }
+      .f-ring { position: absolute; border-radius: 50%; z-index: 2; }
+    </style>
+  </head>
+  <body>
+    <div id="film"></div>
+    <div id="stage-root"></div>
+    <script type="module" src="/src/film/film.tsx"></script>
+  </body>
+</html>

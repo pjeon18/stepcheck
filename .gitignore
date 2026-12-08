@@ -4,3 +4,8 @@ dist
 .env
 .DS_Store
 docs
+film/frames
+film/silent.mp4
+film/stepcheck.mp4
+film/*.mp3
+film/cues.json
