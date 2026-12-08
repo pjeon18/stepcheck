@@ -8,7 +8,6 @@ import { studentScreens } from './screens/student'
 
 const SCREENS: Record<string, React.FC<{ params: Record<string, any> }>> = { ...entryScreens, ...staffScreens, ...studentScreens }
 const LANDSCAPE = new Set(['landing', 'districts', 'signin', 'staff'])
-const OUTSIDE = new Set(['landing', 'districts', 'signin', 'safety', 'setup', 'staff'])
 const TEXT = [0.9, 1, 1.14, 1.3]
 // Aluminium edge (3px) plus the black glass border (22px) on each side.
 const FRAME = 50
@@ -17,7 +16,7 @@ const LINE = [1.4, 1.6, 1.85]
 function useFit(w: number, h: number) {
   const [scale, setScale] = useState(1)
   useEffect(() => {
-    const fit = () => setScale(Math.min(1, (window.innerWidth - 40) / (w + FRAME), (window.innerHeight - 92) / (h + FRAME)))
+    const fit = () => setScale(Math.min(1, (window.innerWidth - 40) / (w + FRAME), (window.innerHeight - 250) / (h + FRAME)))
     fit()
     window.addEventListener('resize', fit)
     return () => window.removeEventListener('resize', fit)
@@ -29,18 +28,10 @@ export default function App() {
   const stack = useStore((s) => s.stack)
   const a11y = useStore((s) => s.a11y)
   const route = stack[stack.length - 1]
-  const landscape = LANDSCAPE.has(route.name) && !OUTSIDE.has(route.name)
+  const landscape = LANDSCAPE.has(route.name)
   const [w, h] = landscape ? [1180, 820] : [820, 1180]
   const scale = useFit(w, h)
-  // This page shows the student app only. Saved sessions that were left on another screen go home.
-  const outside = OUTSIDE.has(route.name)
-  useEffect(() => {
-    if (outside) {
-      useStore.setState({ onboarded: true, safetyDone: true, districtName: useStore.getState().districtName ?? 'Cedar Valley School District' })
-      useStore.getState().home('home')
-    }
-  }, [outside])
-  const Comp = (outside ? SCREENS.home : SCREENS[route.name]) ?? SCREENS.home
+  const Comp = SCREENS[route.name] ?? SCREENS.home
   const depth = useRef(stack.length)
   const dir = stack.length >= depth.current ? 1 : -1
   useEffect(() => {
@@ -120,41 +111,72 @@ function StatusBar({ pad }: { pad: number }) {
 }
 
 /** Jump links. They sit outside the iPad so they never look like part of the product. */
-const PAGES: [string, string, Record<string, any>?][] = [
-  ['Home', 'home'],
-  ['Algebra', 'work', { subject: 'algebra' }],
-  ['Chemistry', 'work', { subject: 'chemistry' }],
-  ['Social studies', 'work', { subject: 'social' }],
-  ['Hints', 'ladder', { subject: 'algebra' }],
-  ['Similar problem', 'twin', { idx: 0 }],
-  ['Assigned work', 'assigned'],
-  ['Coins', 'coins'],
-  ['Accessibility', 'a11y'],
+type Page = [string, string, Record<string, any>?]
+const GROUPS: [string, Page[]][] = [
+  [
+    'Student app',
+    [
+      ['Home', 'home'],
+      ['Algebra', 'work', { subject: 'algebra' }],
+      ['Chemistry', 'work', { subject: 'chemistry' }],
+      ['Social studies', 'work', { subject: 'social' }],
+      ['Hints', 'ladder', { subject: 'algebra' }],
+      ['Similar problem', 'twin', { idx: 0 }],
+      ['Coins', 'coins'],
+      ['Accessibility', 'a11y'],
+    ],
+  ],
+  [
+    '1. Curriculum-aligned AI assistance and classroom integration',
+    [
+      ['Teacher materials', 'staff', { tab: 'materials' }],
+      ['Assigned work', 'assigned'],
+      ['Class progress', 'staff', { tab: 'progress' }],
+    ],
+  ],
+  [
+    '2. Administrator and teacher guardrails and oversight',
+    [
+      ['District settings', 'staff', { tab: 'settings' }],
+      ['District insights', 'staff', { tab: 'insights' }],
+      ['School sign-in', 'landing'],
+    ],
+  ],
+  [
+    '3. AI literacy and safety education',
+    [
+      ['AI safety lesson', 'safety', { step: 1 }],
+      ['Prompt coach', 'coach', { step: 1 }],
+      ['Student setup', 'setup', { step: 1 }],
+    ],
+  ],
 ]
 
 function DemoBar() {
   const s = useStore()
   const route = s.stack[s.stack.length - 1]
-  const b: React.CSSProperties = { height: 34, padding: '0 14px', borderRadius: 10, fontSize: 13.5, fontWeight: 800, color: '#1b211d', background: '#e7e9e0' }
+  const b: React.CSSProperties = { height: 30, padding: '0 12px', borderRadius: 9, fontSize: 13, fontWeight: 800, color: '#1b211d', background: '#e7e9e0' }
   const on: React.CSSProperties = { ...b, background: '#1b211d', color: '#fff' }
   const quiet: React.CSSProperties = { ...b, background: 'transparent', color: '#4f5c53', padding: '0 8px' }
   const open = (name: string, params?: Record<string, any>) => {
-    if (name === 'home') return s.home('home')
+    if (name === 'home' || name === 'landing' || name === 'staff') return s.home(name, params)
     s.home('home')
     useStore.getState().go(name, params)
   }
-  const [film, setFilm] = useState(false)
+  const active = (name: string, params?: Record<string, any>) => route.name === name && (['subject', 'tab'] as const).every((k) => (params?.[k] ?? route.params?.[k] ?? '') === (route.params?.[k] ?? (name === 'staff' && k === 'tab' ? 'settings' : '')))
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', justifyContent: 'center', maxWidth: 900 }}>
-      <button style={{ ...b, background: '#0a8035', color: '#fff' }} onClick={() => setFilm(true)}>
-        Watch the film
-      </button>
-      {film && <Film close={() => setFilm(false)} />}
-      {PAGES.map(([label, name, params]) => (
-        <button key={label} style={route.name === name && (route.params?.subject ?? '') === (params?.subject ?? route.params?.subject ?? '') ? on : b} onClick={() => open(name, params)}>
-          {label}
-        </button>
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(440px, 100%), 1fr))', gap: '10px 28px', width: 'min(1040px, calc(100vw - 32px))' }}>
+      {GROUPS.map(([title, pages]) => (
+        <div key={title} style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', alignContent: 'flex-start' }}>
+          <span style={{ width: '100%', fontSize: 13, fontWeight: 800, color: '#1b211d' }}>{title}</span>
+          {pages.map(([label, name, params]) => (
+            <button key={label} style={active(name, params) ? on : b} onClick={() => open(name, params)}>
+              {label}
+            </button>
+          ))}
+        </div>
       ))}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', gridColumn: '1 / -1' }}>
       <button style={quiet} onClick={() => s.setCoins(s.coins + 10)}>
         +10 coins
       </button>
@@ -164,58 +186,8 @@ function DemoBar() {
       <button style={quiet} onClick={s.resetAll}>
         Restart
       </button>
+      </div>
     </div>
   )
 }
 
-/** The product film, over the whole page. It closes on Escape or a click outside the video. */
-function Film({ close }: { close: () => void }) {
-  useEffect(() => {
-    const key = (e: KeyboardEvent) => e.key === 'Escape' && close()
-    window.addEventListener('keydown', key)
-    return () => window.removeEventListener('keydown', key)
-  }, [close])
-  const base = import.meta.env.BASE_URL
-  const link: React.CSSProperties = { color: 'inherit' }
-  return (
-    <motion.div
-      role="dialog"
-      aria-label="StepCheck film"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.2 }}
-      onClick={close}
-      style={{ position: 'fixed', inset: 0, zIndex: 100, background: 'rgba(10,14,11,0.88)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 14, padding: 24 }}
-    >
-      <motion.video
-        initial={{ scale: 0.96, y: 16 }}
-        animate={{ scale: 1, y: 0 }}
-        transition={{ type: 'spring', stiffness: 380, damping: 34 }}
-        onClick={(e) => e.stopPropagation()}
-        src={base + 'stepcheck.mp4'}
-        poster={base + 'stepcheck-poster.jpg'}
-        controls
-        autoPlay
-        playsInline
-        style={{ width: 'min(1120px, 100%)', maxHeight: 'calc(100vh - 150px)', aspectRatio: '16 / 9', borderRadius: 16, background: '#000', boxShadow: '0 30px 80px rgba(0,0,0,0.5)' }}
-      />
-      <div onClick={(e) => e.stopPropagation()} style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap', justifyContent: 'center', fontSize: 12.5, fontWeight: 700, color: 'rgba(255,255,255,0.62)' }}>
-        <span>
-          Motivate Me by Mixaund |{' '}
-          <a style={link} href="https://mixaund.bandcamp.com" target="_blank" rel="noreferrer">
-            https://mixaund.bandcamp.com
-          </a>
-        </span>
-        <span>
-          Royalty Free Music by{' '}
-          <a style={link} href="https://www.free-stock-music.com" target="_blank" rel="noreferrer">
-            https://www.free-stock-music.com
-          </a>
-        </span>
-        <button onClick={close} style={{ height: 32, padding: '0 14px', borderRadius: 10, fontSize: 13.5, fontWeight: 800, color: '#fff', background: 'rgba(255,255,255,0.16)' }}>
-          Close
-        </button>
-      </div>
-    </motion.div>
-  )
-}

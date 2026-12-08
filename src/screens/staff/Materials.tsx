@@ -64,7 +64,7 @@ function MaterialList({ materials }: { materials: Material[] }) {
   const pg = Math.min(page, pages - 1)
   return (
     <>
-      <PageHead title="Materials" sub="Upload lessons, homework, or classwork. StepCheck turns them into practice your students can do and submit." />
+      <PageHead title="Materials" sub="Upload a lesson or homework and StepCheck turns it into practice." />
 
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.7fr', gap: 16, flex: 1, minHeight: 0 }}>
       <div className="col" style={{ gap: 12 }}>
@@ -87,7 +87,7 @@ function MaterialList({ materials }: { materials: Material[] }) {
           <Icon name="upload" size={34} />
         </motion.span>
         <h2 className="t-h2">{over ? 'Let go to upload' : 'Drop files here'}</h2>
-        <p className="t-sm t-muted">PDF, Word, Google Docs, or photos · up to 20 MB each</p>
+        <p className="t-sm t-muted">PDF, Word, Google Docs or photos</p>
         <input
           ref={input}
           type="file"
@@ -105,9 +105,6 @@ function MaterialList({ materials }: { materials: Material[] }) {
           Choose files
         </button>
       </div>
-      <p className="t-sm t-faint row" style={{ gap: 8, alignItems: 'flex-start' }}>
-        <Icon name="shield" size={18} style={{ flex: 'none', marginTop: 2 }} /> Student names and IDs in files are removed before anything reaches the AI. Problem counts here are sample data.
-      </p>
       </div>
 
       <section className="card col" style={{ gap: 0, padding: '18px 12px 10px', minHeight: 0 }}>
@@ -133,14 +130,11 @@ function MaterialList({ materials }: { materials: Material[] }) {
             const reading = m.status === 'reading'
             return (
               <motion.div key={m.id} layout initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, height: 0 }} transition={spring} className="row" style={{ gap: 4, borderTop: '1px solid var(--line)' }}>
-                <button className="sf-rowbtn" style={{ padding: '11px 14px' }} disabled={reading} aria-busy={reading} onClick={() => nav({ tab: 'materials', file: m.id })}>
+                <button className="sf-rowbtn" style={{ padding: '13px 14px' }} disabled={reading} aria-busy={reading} onClick={() => nav({ tab: 'materials', file: m.id })}>
                   <span style={{ width: 46, height: 46, borderRadius: 14, background: 'var(--surface-2)', display: 'grid', placeItems: 'center', color: 'var(--ink-2)', flex: 'none' }}>
                     <Icon name="file" />
                   </span>
-                  <span className="col grow" style={{ gap: 1 }}>
-                    <span className="t-h3" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{m.name}</span>
-                    <span className="t-sm t-muted">{d.line}</span>
-                  </span>
+                  <span className="t-h3 grow" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{m.name}</span>
                   <span className={`chip ${d.tone}`}>
                     {reading ? <Spinner size={15} /> : d.icon && <Icon name={d.icon} size={15} stroke={2.8} />}
                     {d.chip}

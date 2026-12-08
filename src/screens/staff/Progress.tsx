@@ -3,14 +3,13 @@ import { Icon } from '../../components/icons'
 import { Segmented } from '../../components/ui'
 import { ProgressStudents, StatusChip } from './ProgressStudents'
 import { ASSIGNMENTS, CONCEPTS, type Assignment, type Week } from './progressData'
-import { Key, PageHead, SampleNote, ViewSwitch, nav, type StaffParams } from './shared'
+import { Key, PageHead, nav, type StaffParams } from './shared'
 import { CLASSES, type ClassId } from './staffStore'
 
 export function Progress({ params }: { params: StaffParams }) {
   const cls: ClassId = params.cls === 'p4' ? 'p4' : 'p3'
   const week: Week = params.week === 'last' ? 'last' : 'this'
-  const view: 'chart' | 'table' = params.view === 'table' ? 'table' : 'chart'
-  const base = { tab: 'progress', cls, week, view }
+  const base = { tab: 'progress', cls, week }
   const list = ASSIGNMENTS[cls][week]
 
   if (typeof params.assignment === 'number' && list[params.assignment]) {
@@ -18,15 +17,12 @@ export function Progress({ params }: { params: StaffParams }) {
   }
 
   const open = (i: number) => nav({ ...base, assignment: i })
-  const cur = list[0]
   const n = CLASSES[cls].students
-  const [done, started, none] = cur.counts
 
   return (
     <>
       <PageHead
         title="Progress"
-        sub="What students have finished, started, or not started. Sample data, shown by initials only."
         right={
           <>
             <Segmented id="progress-class" size="sm" value={cls} onChange={(v) => nav({ ...base, cls: v })} options={(Object.keys(CLASSES) as ClassId[]).map((id) => ({ value: id, label: CLASSES[id].name }))} />
@@ -46,15 +42,7 @@ export function Progress({ params }: { params: StaffParams }) {
 
       <div style={{ display: 'grid', gridTemplateColumns: '1.7fr 1fr', gap: 16, alignItems: 'start' }}>
         <section className="card col" style={{ gap: 12, padding: 22 }}>
-          <p style={{ margin: 0, fontSize: 'calc(23px * var(--ts))', fontWeight: 800, lineHeight: 1.22, fontVariantNumeric: 'tabular-nums' }}>
-            On {cur.name}, due {cur.dueLong}, <b style={{ fontWeight: 900, color: 'var(--green-ink)' }}>{done} of {n} students are done</b>, {started} are in progress and {none} {none === 1 ? 'has' : 'have'} not started.
-          </p>
-          <hr className="divider" />
-          <div className="row between">
-            <h2 className="t-h2">By assignment</h2>
-            <ViewSwitch id="progress-view" value={view} onChange={(v) => nav({ ...base, view: v })} />
-          </div>
-          {view === 'chart' ? (
+          <h2 className="t-h2">By assignment</h2>
             <div className="col" style={{ gap: 6 }}>
               <div className="row" style={{ gap: 18, paddingBottom: 6 }}>
                 <Key label="Completed" color="var(--green)" />
@@ -72,34 +60,6 @@ export function Progress({ params }: { params: StaffParams }) {
                 </button>
               ))}
             </div>
-          ) : (
-            <table className="sf-table">
-              <thead>
-                <tr>
-                  <th scope="col">Assignment</th>
-                  <th scope="col">Due</th>
-                  <th scope="col" className="r">Done</th>
-                  <th scope="col" className="r">Started</th>
-                  <th scope="col" className="r">Not yet</th>
-                  <th scope="col"><span className="sr-only">Open</span></th>
-                </tr>
-              </thead>
-              <tbody>
-                {list.map((a, i) => (
-                  <tr key={a.name} className="sf-click" onClick={() => open(i)}>
-                    <td>
-                      <button className="sf-link" style={{ color: 'var(--ink)', textDecoration: 'none' }} onClick={(e) => { e.stopPropagation(); open(i) }}>{a.name}</button>
-                    </td>
-                    <td className="t-muted">{a.due}</td>
-                    <td className="r">{a.counts[0]}</td>
-                    <td className="r">{a.counts[1]}</td>
-                    <td className="r">{a.counts[2]}</td>
-                    <td className="r" style={{ width: 40 }}><Icon name="next" size={18} style={{ color: 'var(--ink-3)', verticalAlign: 'middle' }} /></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
         </section>
 
         <section className="card col" style={{ gap: 0, padding: '20px 22px 8px' }}>
@@ -110,11 +70,10 @@ export function Progress({ params }: { params: StaffParams }) {
                 <span className="t-h3">{c.name}</span>
                 <StatusChip status={c.status} />
               </div>
-              <div className="row" style={{ gap: 12 }}>
+              <div className="row">
                 <div className="sf-hatch" style={{ flex: 1, height: 12, borderRadius: 999, overflow: 'hidden' }}>
                   <motion.div initial={{ width: 0 }} animate={{ width: `${c.pct}%` }} transition={{ type: 'spring', stiffness: 120, damping: 22, delay: i * 0.05 }} style={{ height: '100%', borderRadius: 999, background: 'var(--green)' }} />
                 </div>
-                <span className="t-sm t-muted" style={{ flex: 'none', fontVariantNumeric: 'tabular-nums' }}>{c.pct}% of students</span>
               </div>
             </div>
           ))}
