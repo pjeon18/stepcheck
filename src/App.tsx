@@ -1,0 +1,155 @@
+import { AnimatePresence, motion, MotionConfig } from 'framer-motion'
+import { useEffect, useRef, useState } from 'react'
+import { DefineSheet, Toasts } from './components/ui'
+import { useStore } from './lib/store'
+import { entryScreens } from './screens/entry'
+import { staffScreens } from './screens/staff'
+import { studentScreens } from './screens/student'
+
+const SCREENS: Record<string, React.FC<{ params: Record<string, any> }>> = { ...entryScreens, ...staffScreens, ...studentScreens }
+const LANDSCAPE = new Set(['landing', 'districts', 'signin', 'staff'])
+const TEXT = [0.9, 1, 1.14, 1.3]
+// Aluminium edge (3px) plus the black glass border (22px) on each side.
+const FRAME = 50
+const LINE = [1.4, 1.6, 1.85]
+
+function useFit(w: number, h: number) {
+  const [scale, setScale] = useState(1)
+  useEffect(() => {
+    const fit = () => setScale(Math.min(1, (window.innerWidth - 40) / (w + FRAME), (window.innerHeight - 92) / (h + FRAME)))
+    fit()
+    window.addEventListener('resize', fit)
+    return () => window.removeEventListener('resize', fit)
+  }, [w, h])
+  return scale
+}
+
+export default function App() {
+  const stack = useStore((s) => s.stack)
+  const a11y = useStore((s) => s.a11y)
+  const route = stack[stack.length - 1]
+  const landscape = LANDSCAPE.has(route.name)
+  const [w, h] = landscape ? [1180, 820] : [820, 1180]
+  const scale = useFit(w, h)
+  const Comp = SCREENS[route.name] ?? SCREENS.landing
+  const depth = useRef(stack.length)
+  const dir = stack.length >= depth.current ? 1 : -1
+  useEffect(() => {
+    depth.current = stack.length
+  }, [stack.length])
+  const staff = route.name === 'staff'
+  const themed = !landscape
+
+  return (
+    <MotionConfig reducedMotion={a11y.reduceMotion ? 'always' : 'user'}>
+      <div style={{ height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 14 }}>
+        <div style={{ width: (w + FRAME) * scale, height: (h + FRAME) * scale }}>
+          <div
+            style={{
+              position: 'relative',
+              width: w + FRAME,
+              height: h + FRAME,
+              transform: `scale(${scale})`,
+              transformOrigin: 'top left',
+              padding: 3,
+              borderRadius: 58,
+              background: 'linear-gradient(145deg, #e4e6e1 0%, #9a9e98 22%, #d3d6d0 48%, #8b908a 74%, #c4c7c1 100%)',
+              boxShadow: '0 40px 80px rgba(30,45,35,0.30), 0 12px 24px rgba(30,45,35,0.16)',
+            }}
+          >
+            {/* hardware buttons */}
+            <span style={{ position: 'absolute', top: -4, right: 96, width: 78, height: 5, borderRadius: '4px 4px 0 0', background: 'linear-gradient(#c9ccc6, #8f948e)' }} />
+            <span style={{ position: 'absolute', right: -4, top: 110, width: 5, height: 62, borderRadius: '0 4px 4px 0', background: 'linear-gradient(90deg, #8f948e, #c9ccc6)' }} />
+            <span style={{ position: 'absolute', right: -4, top: 184, width: 5, height: 62, borderRadius: '0 4px 4px 0', background: 'linear-gradient(90deg, #8f948e, #c9ccc6)' }} />
+            <div style={{ position: 'relative', width: '100%', height: '100%', padding: 22, borderRadius: 55, background: '#0a0b0a', boxShadow: 'inset 0 0 0 1.5px #2a2d2a, inset 0 0 6px rgba(255,255,255,0.08)' }}>
+            {/* front camera */}
+            <span style={{ position: 'absolute', top: 7, left: '50%', marginLeft: -4.5, width: 9, height: 9, borderRadius: '50%', background: 'radial-gradient(circle at 35% 35%, #3b4a66 0%, #141a26 45%, #050607 100%)', boxShadow: '0 0 0 1.5px #161816' }} />
+            <div
+              id="device"
+              data-theme={themed ? a11y.appearance : 'light'}
+              data-font={themed && a11y.dyslexia ? 'dyslexia' : undefined}
+              data-motion={a11y.reduceMotion ? 'reduce' : undefined}
+              style={{ position: 'relative', width: '100%', height: '100%', borderRadius: 32, overflow: 'hidden', background: 'var(--bg)', color: 'var(--ink)', fontFamily: 'var(--font)', ['--ts' as any]: themed ? TEXT[a11y.textSize] : 1, ['--lh' as any]: themed ? LINE[a11y.lineSpacing] : 1.4 }}
+            >
+              <StatusBar pad={landscape ? 48 : 60} />
+              <div style={{ position: 'absolute', inset: '34px 0 0 0' }}>
+                <AnimatePresence mode="popLayout" initial={false} custom={dir}>
+                  <motion.div
+                    key={stack.length + route.name + (route.params?.step ?? '') + (staff ? '' : (route.params?.kind ?? ''))}
+                    custom={dir}
+                    initial={{ opacity: 0, x: 36 * dir }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -24 * dir }}
+                    transition={{ type: 'spring', stiffness: 380, damping: 36 }}
+                    style={{ position: 'absolute', inset: 0, zoom: landscape ? 1.1 : 1.2 }}
+                  >
+                    <Comp params={route.params ?? {}} />
+                  </motion.div>
+                </AnimatePresence>
+              </div>
+              <Toasts />
+              <DefineSheet />
+              {/* glass sheen */}
+              <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 50, background: 'linear-gradient(125deg, rgba(255,255,255,0.07) 0%, rgba(255,255,255,0) 28%)', boxShadow: 'inset 0 0 0 1px rgba(0,0,0,0.5)', borderRadius: 32 }} />
+            </div>
+            </div>
+          </div>
+        </div>
+        <DemoBar />
+      </div>
+    </MotionConfig>
+  )
+}
+
+function StatusBar({ pad }: { pad: number }) {
+  return (
+    <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 34, padding: `10px ${pad}px 0`, display: 'flex', justifyContent: 'space-between', fontSize: 15, fontWeight: 800, color: 'var(--ink)', zIndex: 5 }}>
+      <span>9:41 &nbsp;Sun Nov 15</span>
+      <span>100%</span>
+    </div>
+  )
+}
+
+/** Presenter controls. They sit outside the iPad so they never look like part of the product. */
+function DemoBar() {
+  const s = useStore()
+  const name = s.stack[s.stack.length - 1].name
+  const inStaff = name === 'staff'
+  const b: React.CSSProperties = { height: 34, padding: '0 14px', borderRadius: 10, fontSize: 13.5, fontWeight: 800, color: '#1b211d', background: '#d3d9c4' }
+  const on: React.CSSProperties = { ...b, background: '#1b211d', color: '#fff' }
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13.5, fontWeight: 700, color: '#3d4a41', flexWrap: 'wrap', justifyContent: 'center' }}>
+      <span style={{ marginRight: 4 }}>Prototype controls</span>
+      <button
+        style={!inStaff && name !== 'landing' ? on : b}
+        onClick={() => {
+          s.set({ onboarded: true, safetyDone: true, districtName: s.districtName ?? 'Cedar Valley School District' })
+          s.home('home')
+        }}
+      >
+        Student app
+      </button>
+      <button
+        style={inStaff ? on : b}
+        onClick={() => {
+          s.set({ districtName: s.districtName ?? 'Cedar Valley School District' })
+          s.home('staff', { tab: 'settings' })
+        }}
+      >
+        Teacher and district
+      </button>
+      <button style={b} onClick={() => s.home('landing')}>
+        Start screen
+      </button>
+      <button style={b} onClick={() => s.setCoins(s.coins + 10)}>
+        +10 coins
+      </button>
+      <button style={b} onClick={() => s.setCoins(0)}>
+        0 coins
+      </button>
+      <button style={b} onClick={s.resetAll}>
+        Restart demo
+      </button>
+    </div>
+  )
+}
