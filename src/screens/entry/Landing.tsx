@@ -256,7 +256,6 @@ export function Districts({ params }: P) {
             Contact us
           </button>
         </p>
-        <p className="t-sm t-faint">Sample districts for this prototype.</p>
       </div>
 
       <ContactSheet open={contact} onClose={() => setContact(false)} about={n === 0 ? query : ''} />

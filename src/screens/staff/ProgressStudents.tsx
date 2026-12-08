@@ -99,7 +99,7 @@ export function ProgressStudents({ cls, week, index, filter: rawFilter, onFilter
 
   return (
     <>
-      <PageHead title={`${a.name} · ${CLASSES[cls].name}`} sub={`Due ${a.dueLong}. Initials only. Sample data.`} onBack={onBack} />
+      <PageHead title={`${a.name} · ${CLASSES[cls].name}`} sub={`Due ${a.dueLong}. Initials only.`} onBack={onBack} />
 
       <div className="row between">
         <Segmented

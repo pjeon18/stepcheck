@@ -249,7 +249,6 @@ export function EssayResult({ params }: { params: Record<string, any> }) {
         <Coin size={18} /> −{cost} coins · {s.coins} left
       </span>
       {kind !== 'outline' && <span className="chip">AI-written</span>}
-      <span className="chip">Sample text</span>
     </div>
   )
 

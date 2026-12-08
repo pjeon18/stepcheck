@@ -171,7 +171,6 @@ function WhatIsAI() {
             </motion.div>
           )}
         </AnimatePresence>
-        <p className="t-sm t-faint">Sample numbers.</p>
       </div>
 
       <p className="t-body">It can sound sure even when it is wrong, so check what it tells you.</p>

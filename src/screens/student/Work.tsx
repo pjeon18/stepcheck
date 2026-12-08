@@ -414,7 +414,7 @@ function Speak({ problem, onHeard, draft }: { problem: string; onHeard: (t: stri
       <div className="col grow" style={{ gap: 4 }}>
         <p className="t-sm t-muted" style={{ fontWeight: 800 }}>{state === 'listening' ? 'Listening…' : draft ? 'I heard this. Check it, or tap the mic to say it again.' : 'Tap the mic and say your next step.'}</p>
         <p className="t-h2" style={{ minHeight: 30 }}>{state === 'listening' ? (said ? `“${said}”` : ' ') : draft || '“x equals eight divided by two”'}</p>
-        {sample && <p className="t-sm t-faint">Speech is not available in this browser, so this is a sample phrase.</p>}
+        {sample && <p className="t-sm t-faint">Speech is not available in this browser.</p>}
       </div>
     </div>
   )
@@ -679,7 +679,6 @@ function SocialWork() {
             <p className="t-body t-muted">{d.text}</p>
           </div>
         ))}
-        <p className="t-sm t-faint">Sample documents for this prototype.</p>
         <button className="btn" onClick={() => setDocs(false)}>Back to my writing</button>
       </Sheet>
       <SolvedSheet

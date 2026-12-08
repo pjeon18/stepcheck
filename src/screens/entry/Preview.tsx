@@ -95,7 +95,7 @@ export function Preview() {
       </div>
 
       <div className="row between">
-        <span className="t-sm t-faint">A sample problem, playing on a loop.</span>
+        <span />
         <button className="btn ghost sm" onClick={() => setPlaying(!playing)} aria-pressed={!playing} style={{ minHeight: 38 }}>
           <Icon name={playing ? 'pause' : 'play'} size={17} /> {playing ? 'Pause' : 'Play'}
         </button>

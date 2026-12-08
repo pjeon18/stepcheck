@@ -63,7 +63,7 @@ export function Insights({ params }: { params: StaffParams }) {
 
   return (
     <>
-      <PageHead title="District insights" sub="How students do with StepCheck help and on their own. Sample data." right={<Segmented id="insights-range" size="sm" value={range} onChange={(v) => set({ range: v })} options={RANGES} />} />
+      <PageHead title="District insights" right={<Segmented id="insights-range" size="sm" value={range} onChange={(v) => set({ range: v })} options={RANGES} />} />
 
       <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: 16, alignItems: 'start' }}>
         <section className="card col" style={{ gap: 10, padding: '18px 22px' }}>
@@ -73,9 +73,6 @@ export function Insights({ params }: { params: StaffParams }) {
               <b style={{ color: 'var(--green-ink)', fontWeight: 900 }}><Count value={help} />%</b> with StepCheck help and{' '}
               <b style={{ fontWeight: 900 }}><Count value={own} />%</b> on their own, a{' '}
               <b style={{ fontWeight: 900, color: help - own >= 15 ? 'var(--amber)' : undefined }}><Count value={help - own} /> point gap</b>.
-            </p>
-            <p className="t-body t-muted">
-              <Count value={d.bought} />% of problems had the answer bought with coins {RANGES.find((r) => r.value === range)!.words}.
             </p>
           </div>
           <hr className="divider" />
@@ -222,7 +219,6 @@ function SchoolSheet({ index, range, onClose }: { index: number | null; range: R
         </button>
       </div>
       <TopicTable topics={topics} compact />
-      <p className="t-sm t-faint">Sample data.</p>
       <div className="row" style={{ gap: 12 }}>
         <button
           className="btn grow"

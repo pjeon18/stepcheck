@@ -340,7 +340,7 @@ function Response() {
             <Icon name="book" size={20} />
             <h2 className="t-h3">Sources</h2>
           </div>
-          <p className="t-sm t-muted">{docs} from your assignment (sample)</p>
+          <p className="t-sm t-muted">{docs} from your assignment</p>
         </div>
         <div className="note" style={{ alignItems: 'flex-start' }}>
           <Icon name="pen" />

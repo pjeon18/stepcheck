@@ -119,7 +119,7 @@ export const CONCEPT: Record<SubjectId, { title: string; body: string; left: str
     mid: '=',
     right: 'Right side',
     caption: 'Same move on both sides',
-    source: 'Algebra 1 textbook, Section 2.1 (sample)',
+    source: 'Algebra 1 textbook, Section 2.1',
     tip: 'Say each step out loud: “I do the same thing to both sides.”',
   },
   chemistry: {
@@ -130,7 +130,7 @@ export const CONCEPT: Record<SubjectId, { title: string; body: string; left: str
     mid: '=',
     right: 'Atoms on the right',
     caption: 'Same count of each element',
-    source: 'Chemistry textbook, Chapter 7 (sample)',
+    source: 'Chemistry textbook, Chapter 7',
     tip: 'Make a tally table: one row per element, one column per side.',
   },
   social: {
@@ -141,7 +141,7 @@ export const CONCEPT: Record<SubjectId, { title: string; body: string; left: str
     mid: '+',
     right: 'Evidence + Reasoning',
     caption: 'Every claim needs evidence',
-    source: 'Social Studies textbook, Skills Handbook (sample)',
+    source: 'Social Studies textbook, Skills Handbook',
     tip: 'After each claim, ask yourself: “How do I know?”',
   },
 }
@@ -159,7 +159,7 @@ export const SOCIAL_ANSWER = {
   problem: SOCIAL.prompt,
   steps: [
     { math: 'Claim', why: 'The Industrial Revolution was good for some workers, but not all.' },
-    { math: 'Evidence', why: 'Many factories paid wages, but hours were long and pay was often low (sample).' },
+    { math: 'Evidence', why: 'Many factories paid wages, but hours were long and pay was often low.' },
     { math: 'Reasoning', why: 'Jobs helped some families, but harsh conditions show the gains were uneven.' },
     { math: 'Your turn', why: 'Rewrite this in your own words and add your own source.' },
   ],

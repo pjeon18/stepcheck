@@ -105,7 +105,7 @@ export function MaterialCheck({ m, onBack }: { m: Material; onBack: () => void }
             <>
               <label className="col" style={{ gap: 8 }}>
                 <span className="row between">
-                  <span className="t-sm" style={{ fontWeight: 800 }}>Recognized text (sample)</span>
+                  <span className="t-sm" style={{ fontWeight: 800 }}>Recognized text</span>
                   <span className="chip">91% confident</span>
                 </span>
                 <textarea className="sf-area" style={{ minHeight: 132 }} value={check.text} onChange={(e) => patch(m.id, (x) => ({ ...x, check: { ...x.check!, text: e.target.value } }))} />

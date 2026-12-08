@@ -189,7 +189,7 @@ export function PenCanvas({ lines: initial, checked, solved, height: baseH = 400
           )}
         </AnimatePresence>
       </div>
-      {!checked && <p className="t-sm t-faint">Sample handwriting. Erase a line to rewrite it, or switch to Type to enter your own steps.</p>}
+      {!checked && <p className="t-sm t-faint">Erase a line to rewrite it, or switch to Type to enter your own steps.</p>}
     </div>
   )
 }

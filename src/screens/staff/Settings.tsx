@@ -29,7 +29,7 @@ export function Settings({ params }: { params: StaffParams }) {
     <>
       <PageHead
         title="District settings"
-        sub={section === 'help' ? 'Choose the most help StepCheck can give each grade band. Changes save as you make them.' : section === 'privacy' ? 'Choose what is shared and with whom. Changes save as you make them.' : 'Set the defaults students start with. Students can still change their own settings.'}
+        sub={section === 'help' ? 'Choose the most help StepCheck can give each grade band.' : section === 'privacy' ? 'Choose what is shared and with whom.' : 'Set the defaults students start with. Students can still change their own settings.'}
         right={
           <Segmented
             id="settings-section"
