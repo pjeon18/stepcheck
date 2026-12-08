@@ -164,6 +164,7 @@ function DemoBar() {
     useStore.getState().go(name, params)
   }
   const active = (name: string, params?: Record<string, any>) => route.name === name && (['subject', 'tab'] as const).every((k) => (params?.[k] ?? route.params?.[k] ?? '') === (route.params?.[k] ?? (name === 'staff' && k === 'tab' ? 'settings' : '')))
+  const [film, setFilm] = useState(false)
   return (
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(440px, 100%), 1fr))', gap: '10px 28px', width: 'min(1040px, calc(100vw - 32px))' }}>
       {GROUPS.map(([title, pages]) => (
@@ -177,6 +178,10 @@ function DemoBar() {
         </div>
       ))}
       <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', gridColumn: '1 / -1' }}>
+      <button style={{ ...b, background: '#0a8035', color: '#fff' }} onClick={() => setFilm(true)}>
+        Watch the film
+      </button>
+      {film && <Film close={() => setFilm(false)} />}
       <button style={quiet} onClick={() => s.setCoins(s.coins + 10)}>
         +10 coins
       </button>
@@ -191,3 +196,54 @@ function DemoBar() {
   )
 }
 
+/** The product film, over the whole page. It closes on Escape or a click outside the video. */
+function Film({ close }: { close: () => void }) {
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => e.key === 'Escape' && close()
+    window.addEventListener('keydown', key)
+    return () => window.removeEventListener('keydown', key)
+  }, [close])
+  const base = import.meta.env.BASE_URL
+  const link: React.CSSProperties = { color: 'inherit' }
+  return (
+    <motion.div
+      role="dialog"
+      aria-label="StepCheck film"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.2 }}
+      onClick={close}
+      style={{ position: 'fixed', inset: 0, zIndex: 100, background: 'rgba(10,14,11,0.88)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 14, padding: 24 }}
+    >
+      <motion.video
+        initial={{ scale: 0.96, y: 16 }}
+        animate={{ scale: 1, y: 0 }}
+        transition={{ type: 'spring', stiffness: 380, damping: 34 }}
+        onClick={(e) => e.stopPropagation()}
+        src={base + 'stepcheck.mp4'}
+        poster={base + 'stepcheck-poster.jpg'}
+        controls
+        autoPlay
+        playsInline
+        style={{ width: 'min(1120px, 100%)', maxHeight: 'calc(100vh - 150px)', aspectRatio: '16 / 9', borderRadius: 16, background: '#000', boxShadow: '0 30px 80px rgba(0,0,0,0.5)' }}
+      />
+      <div onClick={(e) => e.stopPropagation()} style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap', justifyContent: 'center', fontSize: 12.5, fontWeight: 700, color: 'rgba(255,255,255,0.62)' }}>
+        <span>
+          Motivate Me by Mixaund |{' '}
+          <a style={link} href="https://mixaund.bandcamp.com" target="_blank" rel="noreferrer">
+            https://mixaund.bandcamp.com
+          </a>
+        </span>
+        <span>
+          Royalty Free Music by{' '}
+          <a style={link} href="https://www.free-stock-music.com" target="_blank" rel="noreferrer">
+            https://www.free-stock-music.com
+          </a>
+        </span>
+        <button onClick={close} style={{ height: 32, padding: '0 14px', borderRadius: 10, fontSize: 13.5, fontWeight: 800, color: '#fff', background: 'rgba(255,255,255,0.16)' }}>
+          Close
+        </button>
+      </div>
+    </motion.div>
+  )
+}
